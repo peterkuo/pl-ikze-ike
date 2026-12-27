@@ -22,4 +22,7 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- **分類與地區（`R130` / `languages.md`）**：**(A) 類硬法規／硬格式地區限定 App**，適用地區 `data-region="PL"`（Poland）。
+- **核心領域**：波蘭 IKE（年均薪 3 倍上限、免 19% Belka 資本利得稅）與 IKZE（受僱 1.2×／自營 JDG 1.8× 上限、當期 PIT 12%／19%／32% 減免、合格提領 10% 單一稅）比較試算。
+- **語系政策（`R127`）**：Beta 期豁免採雙語 `APP_LANGS = ['pl', 'en']`，`#language` 收折於「？」彈窗頂端，轉正式版前必補齊全 18 語系 UI；`tools/directory-names.json` 已齊備 18 語系公開名稱並註明波蘭地區。
+- **運算與法規守則（`R130` / `R132`）**：金額一律採整數 grosze（1 PLN = 100 grosze）運算；`calc.js` 導出標準 `LAW_META` 並以 `Date.UTC()` 比對 `reviewDue` 顯示低調黃條且保持開放試算。

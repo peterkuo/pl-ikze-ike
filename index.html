@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="PL">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="pl-ikze-ike — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Poland IKE (3x avg wage) vs IKZE (1.2x employee / 1.8x JDG) tax & retirement calculator: 12%/19%/32% PIT deduction, 10% flat exit tax, and 19% Belka tax comparison offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="pl-ikze-ike">
-  <meta property="og:description" content="pl-ikze-ike — a simple offline counter for phones, tablets and desktops.">
-  <title>pl-ikze-ike</title>
+  <meta property="og:title" content="PL IKE vs IKZE Tax Calc">
+  <meta property="og:description" content="Compare Polish IKE (0% Belka) and IKZE (12%/19%/32% PIT deduction, 10% exit tax) limits and net wealth offline.">
+  <title>PL IKE vs IKZE Tax Calc</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,21 +26,298 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">pl-ikze-ike</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle" data-text="appTitle">PL IKE vs IKZE Tax Calc</strong>
+        <span class="region-pill" dir="ltr" data-text="regionPill">PL</span>
+        <small class="ver-wrap" dir="ltr">
+          <span id="version"></span>
+          <span class="beta-tag">· Beta</span>
+          <span class="byline">by TaiOne</span>
+        </small>
+      </div>
+      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3zm0 6v5m0 3.5v.5"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabCalc">Calculator</button>
+      <button id="tabSchedule" type="button" role="tab" aria-selected="false" aria-controls="panelSchedule" data-text="tabSchedule">Matrix &amp; A4</button>
+    </nav>
+
+    <div class="print-header">
+      <h1 data-text="printHeaderTitle">Poland IKE vs IKZE Tax Simulation Report</h1>
+      <p id="printHeaderMeta"></p>
+    </div>
+
+    <div class="workspace">
+      <section id="panelInputs" class="left-col">
+        <div class="card params-card">
+          <div class="card-head">
+            <h2 class="card-title" data-text="paramsTitle">Your Parameters</h2>
+            <div class="mini-actions">
+              <button id="loadSampleBtn" type="button" class="btn-chip" data-text="loadSampleBtn">Sample 32% JDG</button>
+              <button id="resetBtn" type="button" class="btn-chip" data-text="resetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field">
+              <span class="field-label" data-text="taxYearLabel">Tax Year</span>
+              <div class="seg-group" role="group" aria-label="Tax Year">
+                <button type="button" class="seg-btn" data-year="2026" aria-pressed="true">2026</button>
+                <button type="button" class="seg-btn" data-year="2025" aria-pressed="false">2025</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label" data-text="statusLabel">Employment / Tax Status</span>
+              <div class="seg-group" role="group" aria-label="Employment Status">
+                <button type="button" class="seg-btn" data-status="standard" aria-pressed="true" data-text="statusStandard">Employee (1.2×)</button>
+                <button type="button" class="seg-btn" data-status="jdg" aria-pressed="false" data-text="statusJdg">JDG / Business (1.8×)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" data-text="pitLabel">Marginal PIT Rate</span>
+            <div class="seg-group seg-3" role="group" aria-label="Marginal PIT Rate">
+              <button type="button" class="seg-btn seg-stack" data-pit="12" aria-pressed="false">
+                <strong>12%</strong>
+                <small data-text="pit12Sub">Scale ≤120k</small>
+              </button>
+              <button type="button" class="seg-btn seg-stack" data-pit="19" aria-pressed="false">
+                <strong>19%</strong>
+                <small data-text="pit19Sub">Flat Liniowy</small>
+              </button>
+              <button type="button" class="seg-btn seg-stack" data-pit="32" aria-pressed="true">
+                <strong>32%</strong>
+                <small data-text="pit32Sub">Scale &gt;120k</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="depositInput" class="field-label" data-text="depositLabel">Annual Contribution (PLN)</label>
+              <span id="depositFormatted" class="muted num" dir="ltr">10 000,00 zł</span>
+            </div>
+            <div class="input-with-unit">
+              <input id="depositInput" type="number" inputmode="decimal" min="0" max="200000" step="100" value="10000" size="1" dir="ltr">
+              <span class="unit-tag" dir="ltr">PLN</span>
+            </div>
+            <div class="preset-row" role="group" aria-label="Contribution presets">
+              <button type="button" class="preset-btn" data-preset="maxIkze">
+                <span data-text="presetMaxIkze">Max IKZE</span>
+                <small id="presetIkzeAmt" class="num" dir="ltr"></small>
+              </button>
+              <button type="button" class="preset-btn" data-preset="maxIke">
+                <span data-text="presetMaxIke">Max IKE</span>
+                <small id="presetIkeAmt" class="num" dir="ltr"></small>
+              </button>
+              <button type="button" class="preset-btn" data-preset="combined">
+                <span data-text="presetCombined">Max Both</span>
+                <small id="presetBothAmt" class="num" dir="ltr"></small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <label class="field">
+              <span class="field-label" data-text="yearsLabel">Horizon (years)</span>
+              <input id="yearsInput" type="number" inputmode="numeric" min="1" max="50" step="1" value="20" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="returnLabel">Annual return (%)</span>
+              <input id="returnInput" type="number" inputmode="decimal" min="0" max="25" step="0.5" value="7" size="1" dir="ltr">
+            </label>
+          </div>
+
+          <details id="advancedOptions" class="adv-details">
+            <summary data-text="advancedSummary">Advanced &amp; Exception Rules</summary>
+            <div class="adv-body">
+              <button id="reinvestBtn" type="button" class="check-toggle" aria-pressed="true">
+                <svg class="check-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="M7.5 12.5l3 3 6-6.5"/></svg>
+                <span data-text="reinvestLabel">Reinvest annual IKZE PIT refund into IKE (0% Belka)</span>
+              </button>
+
+              <div class="field">
+                <span class="field-label" data-text="withdrawalLabel">Withdrawal scenario</span>
+                <div class="seg-group" role="group">
+                  <button type="button" class="seg-btn" data-withdraw="qualified" aria-pressed="true" data-text="withdrawQualified">Qualified (60+/65+)</button>
+                  <button type="button" class="seg-btn" data-withdraw="early" aria-pressed="false" data-text="withdrawEarly">Early exit (Zwrot)</button>
+                </div>
+              </div>
+
+              <div id="earlyPitWrap" class="field" hidden>
+                <span class="field-label" data-text="earlyPitLabel">PIT rate on early IKZE withdrawal</span>
+                <div class="seg-group" role="group">
+                  <button type="button" class="seg-btn" data-earlypit="12" aria-pressed="false">12%</button>
+                  <button type="button" class="seg-btn" data-earlypit="32" aria-pressed="true">32%</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <p id="disclaimerMain" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+
+      <div class="right-col">
+        <section id="panelVerdict" class="card verdict-card" aria-live="polite">
+          <div class="verdict-top">
+            <div class="verdict-title-block">
+              <span class="label" data-text="verdictLabel">Recommended Priority</span>
+              <strong id="verdictTitle" class="verdict-badge">IKZE first</strong>
+            </div>
+            <div class="verdict-diff-block">
+              <span id="verdictReason" class="verdict-reason"></span>
+              <small id="verdictSubPit" class="muted num"></small>
+            </div>
+          </div>
+
+          <div class="compare-pair">
+            <div id="cardIke" class="acct-box">
+              <div class="acct-head">
+                <span id="heroIkeTitle" class="acct-name">IKE (0% Belka)</span>
+                <span id="ikeWinnerPill" class="win-pill" hidden>★</span>
+              </div>
+              <output id="ikeNetOut" class="acct-val num" dir="ltr">0,00 zł</output>
+              <div class="acct-subs num" dir="ltr">
+                <span id="ikeContribSub"></span>
+              </div>
+            </div>
+
+            <div id="cardIkze" class="acct-box">
+              <div class="acct-head">
+                <span id="heroIkzeTitle" class="acct-name">IKZE (32% PIT → 10%)</span>
+                <span id="ikzeWinnerPill" class="win-pill" hidden>★</span>
+              </div>
+              <output id="ikzeNetOut" class="acct-val num" dir="ltr">0,00 zł</output>
+              <div class="acct-subs num" dir="ltr">
+                <span id="ikzePitSub"></span>
+                <span id="ikzeOverflowSub" hidden></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="limit-bars">
+            <div class="limit-row">
+              <div class="limit-meta">
+                <span id="limitIkeLabel">IKE limit (2026)</span>
+                <span id="limitIkeRatio" class="num" dir="ltr"></span>
+              </div>
+              <div class="bar-track" aria-hidden="true"><div id="limitIkeBar" class="bar-fill"></div></div>
+            </div>
+            <div class="limit-row">
+              <div class="limit-meta">
+                <span id="limitIkzeLabel">IKZE limit (Employee)</span>
+                <span id="limitIkzeRatio" class="num" dir="ltr"></span>
+              </div>
+              <div class="bar-track" aria-hidden="true"><div id="limitIkzeBar" class="bar-fill"></div></div>
+            </div>
+            <p id="limitHint" class="limit-hint" hidden></p>
+          </div>
+
+          <div class="action-bar">
+            <button id="shareBtn" type="button" class="btn-primary" data-role="share">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+              <span data-text="shareBtn">Share</span>
+            </button>
+            <button id="copyBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">Copy summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+              <span data-text="printBtn">Print A4</span>
+            </button>
+          </div>
+        </section>
+
+        <section id="panelSchedule" class="card matrix-card">
+          <h2 id="matrixTitle" class="card-title">Net Wealth Comparison (20 yrs @ 7%)</h2>
+          <div class="table-wrap">
+            <table class="comp-table">
+              <thead>
+                <tr>
+                  <th data-text="colMetric">Metric</th>
+                  <th data-text="colIke">IKE</th>
+                  <th id="colIkzeHead" data-text="colIkze">IKZE</th>
+                  <th data-text="colTaxable">19% Belka</th>
+                </tr>
+              </thead>
+              <tbody class="num">
+                <tr>
+                  <th data-text="rowAnnualDep">Annual deposit</th>
+                  <td id="mIkeDep" dir="ltr"></td>
+                  <td id="mIkzeDep" dir="ltr"></td>
+                  <td id="mTaxDep" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <th data-text="rowTotalContrib">Total deposited</th>
+                  <td id="mIkeContrib" dir="ltr"></td>
+                  <td id="mIkzeContrib" dir="ltr"></td>
+                  <td id="mTaxContrib" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <th data-text="rowPitRefund">PIT tax refund</th>
+                  <td id="mIkeRefund" dir="ltr"></td>
+                  <td id="mIkzeRefund" dir="ltr"></td>
+                  <td id="mTaxRefund" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <th data-text="rowGrossFv">Gross value</th>
+                  <td id="mIkeGross" dir="ltr"></td>
+                  <td id="mIkzeGross" dir="ltr"></td>
+                  <td id="mTaxGross" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <th data-text="rowExitTax">Exit / Belka tax</th>
+                  <td id="mIkeTax" dir="ltr"></td>
+                  <td id="mIkzeTax" dir="ltr"></td>
+                  <td id="mTaxTax" dir="ltr"></td>
+                </tr>
+                <tr class="total-row">
+                  <th data-text="rowNetWealth">Total net wealth</th>
+                  <td id="mIkeNet" dir="ltr"></td>
+                  <td id="mIkzeNet" dir="ltr"></td>
+                  <td id="mTaxNet" dir="ltr"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details id="scheduleDetails" class="schedule-details">
+            <summary id="scheduleSummary" data-text="scheduleToggle">Show year-by-year table (20 rows)</summary>
+            <div class="table-wrap schedule-scroll">
+              <table class="comp-table schedule-table">
+                <thead>
+                  <tr>
+                    <th data-text="colYear">Year</th>
+                    <th data-text="colIkeNet">IKE Net</th>
+                    <th data-text="colIkzeTotal">IKZE + Refund</th>
+                    <th data-text="colTaxableNet">19% Belka Net</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleBody" class="num"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <p class="disclaimer print-only-disclaimer" data-text="disclaimerShort"></p>
+        </section>
+      </div>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Polish Tax Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="lang-row">
@@ -47,6 +325,18 @@
       <select id="language" aria-label="Language"></select>
     </div>
     <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Polish Legal Basis (2025–2026)</h3>
+      <p data-text="rulesNote1"></p>
+      <p data-text="rulesNote2"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +358,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +368,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>
