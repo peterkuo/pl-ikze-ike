@@ -42,3 +42,11 @@
 
 - 每年底依波蘭家庭、勞動與社會政策部（MRPiPS）新年度公告更新 `calc.js` 內 `LIMITS_GROSZE` 與 `LAW_META.taxYear` / `reviewDue`。
 - 若從 `Beta` 轉正式版，須依 `languages.md` 補齊全 18 語系 UI（目前依 `(A)` 類 Beta 期豁免提供 `pl` / `en`）並通過 `PERSONA-QA.md`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T16:50:13.874Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/pl-ikze-ike（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/pl-ikze-ike/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs pl-ikze-ike --sync --queue` 投遞至 `webApps` 待合批收錄。
